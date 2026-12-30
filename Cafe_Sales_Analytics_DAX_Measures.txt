@@ -1,0 +1,167 @@
+CAFE SALES ANALYTICS PROJECT
+DAX MEASURES AND CALCULATED COLUMNS
+===================================
+
+Note:
+- These formulas were created for the Cafe Sales Analytics Power BI report.
+- Measures and calculated columns are listed separately.
+- In Power BI, create measures using Modeling > New measure.
+- Create calculated columns using Modeling > New column.
+- Table name used in the formulas: cafes
+
+
+1. DAX MEASURES
+===============
+
+1. Average Order Value
+----------------------
+Average Order Value =
+DIVIDE(
+    SUM(cafes[Total_Sales]),
+    DISTINCTCOUNT(cafes[Order_ID])
+)
+
+
+2. Average Daily Sales
+----------------------
+Average Daily Sales =
+AVERAGEX(
+    VALUES(cafes[Order_Date]),
+    CALCULATE(SUM(cafes[Total_Sales]))
+)
+
+
+3. Highest Sales Day
+--------------------
+Highest Sales Day =
+VAR DailySales =
+    ADDCOLUMNS(
+        VALUES(cafes[Order_Date]),
+        "Sales", CALCULATE(SUM(cafes[Total_Sales]))
+    )
+RETURN
+    MAXX(
+        TOPN(1, DailySales, [Sales], DESC),
+        FORMAT(cafes[Order_Date], "dd MMMM")
+    )
+
+
+4. Lowest Sales Day
+-------------------
+Lowest Sales Day =
+VAR DailySales =
+    ADDCOLUMNS(
+        VALUES(cafes[Order_Date]),
+        "Sales", CALCULATE(SUM(cafes[Total_Sales]))
+    )
+RETURN
+    MAXX(
+        TOPN(1, DailySales, [Sales], ASC),
+        FORMAT(cafes[Order_Date], "dd MMMM")
+    )
+
+
+5. Repeat Customers
+-------------------
+Repeat Customers =
+COUNTROWS(
+    FILTER(
+        VALUES(cafes[Customer_ID]),
+        CALCULATE(DISTINCTCOUNT(cafes[Order_ID])) > 1
+    )
+)
+
+
+6. Best Selling Product
+-----------------------
+Best Selling Product =
+VAR ProductSales =
+    SUMMARIZE(
+        cafes,
+        cafes[Product_Name],
+        "TotalSales", SUM(cafes[Total_Sales])
+    )
+RETURN
+    MAXX(
+        TOPN(1, ProductSales, [TotalSales], DESC),
+        cafes[Product_Name]
+    )
+
+
+7. Highest Sales Month
+----------------------
+Highest Sales Month =
+VAR MonthlySales =
+    SUMMARIZE(
+        cafes,
+        cafes[Month_Name],
+        "Sales", SUM(cafes[Total_Sales])
+    )
+RETURN
+    MAXX(
+        TOPN(1, MonthlySales, [Sales], DESC),
+        cafes[Month_Name]
+    )
+
+
+8. Peak Sales Time
+------------------
+Peak Sales Time =
+VAR TimeSales =
+    SUMMARIZE(
+        cafes,
+        cafes[Time_slot],
+        "Sales", SUM(cafes[Total_Sales])
+    )
+RETURN
+    MAXX(
+        TOPN(1, TimeSales, [Sales], DESC),
+        cafes[Time_slot]
+    )
+
+
+9. Customer Preference
+----------------------
+Customer Preference =
+VAR CustomerSales =
+    SUMMARIZE(
+        cafes,
+        cafes[Customer_Type],
+        "Sales", SUM(cafes[Total_Sales])
+    )
+RETURN
+    MAXX(
+        TOPN(1, CustomerSales, [Sales], DESC),
+        cafes[Customer_Type]
+    )
+
+
+2. CALCULATED COLUMNS
+=====================
+
+1. Day_Name
+-----------
+Day_Name = FORMAT(cafes[Order_Date], "dddd")
+
+
+2. Day_Number
+-------------
+Day_Number = WEEKDAY(cafes[Order_Date], 2)
+
+
+3. Month_Name
+-------------
+Month_Name = FORMAT(cafes[Order_Date], "MMMM")
+
+
+3. IMPORTANT POWER BI SETUP
+===========================
+
+- Sort Day_Name by Day_Number so weekdays appear in calendar order.
+- Month_Name is a calculated column, not a measure.
+- The report used CSV import into Power BI.
+- The formulas above are the DAX formulas documented for this project.
+- Built-in aggregations used in visuals (such as Sum, Count, Average and
+  Distinct Count) are visual field settings, not separate DAX measures.
+
+END OF FILE
